@@ -2,19 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#0f4c81"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>HalaClinicPro - الحجز الذاتي</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;margin:0;padding:14px;color:#0f172a}
 .card{max-width:460px;margin:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
-.langs{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
-.langs button{border:1px solid #cbd5e1;background:#f8fafc;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.langs{display:flex;gap:5px}
+.langs button{border:1px solid #cbd5e1;background:#f8fafc;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
 .langs button.active{background:#0f4c81;color:#fff;border-color:#0f4c81}
+.sec-btn{border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px}
+.sec-btn.verified{background:#059669;color:#fff;border-color:#059669}
+.install-box{display:none;background:#ecfdf5;border:1px solid #6ee7b7;padding:10px;border-radius:12px;margin-bottom:12px;text-align:center}
+.btn-install{background:#059669;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
 .clinic-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center}
 .notice{background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-size:13px;font-weight:700;margin-top:6px}
+.dup-alert{display:none;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:10px;border-radius:10px;font-size:13.5px;font-weight:700;margin-bottom:10px;text-align:center;line-height:1.5}
 label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
 input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
-.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
-.btn-primary{background:#00897b;color:#fff}.btn-save{background:#0f4c81;color:#fff}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-primary{background:#00897b;color:#fff}.btn-save{background:#0f4c81;color:#fff}.btn-next{background:#10b981;color:#fff}
 .ticket{display:none;background:linear-gradient(135deg,#0f4c81,#0284c7);color:#fff;border-radius:16px;padding:18px;text-align:center}
 .qnum{font-size:48px;font-weight:900;background:#fff;color:#0f4c81;width:96px;height:96px;line-height:96px;border-radius:50%;margin:10px auto}
 .disclaimer{background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.6);padding:10px;border-radius:10px;font-size:12.5px;margin-top:12px;line-height:1.5}
@@ -22,10 +29,17 @@ input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd
 </head>
 <body>
 <div class="card">
-  <div class="langs">
-    <button id="l-ar" class="active" onclick="setLang('ar')">العربية</button>
-    <button id="l-ku" onclick="setLang('ku')">کوردی</button>
-    <button id="l-en" onclick="setLang('en')">English</button>
+  <div class="top-bar">
+    <div class="langs">
+      <button id="l-ar" class="active" onclick="setLang('ar')">العربية</button>
+      <button id="l-ku" onclick="setLang('ku')">کوردی</button>
+      <button id="l-en" onclick="setLang('en')">English</button>
+    </div>
+    <button id="btnSecMode" class="sec-btn" onclick="activateSecretaryPhone()">📱 هاتف السكرتير</button>
+  </div>
+  <div id="installBox" class="install-box">
+    <button id="btnInstallApp" class="btn-install" onclick="installToPhoneScreen()">📲 تثبيت الصفحة على شاشة الهاتف</button>
+    <div id="installHint" style="font-size:12px;color:#065f46;margin-top:6px;display:none"></div>
   </div>
   <div class="clinic-box">
     <h2 id="cName" style="margin:0;color:#0f4c81;font-size:20px">عيادة الطبيب</h2>
@@ -34,12 +48,15 @@ input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd
     <div id="cHours" style="font-size:13px;color:#0369a1;margin-top:4px"></div>
     <div id="cHoliday" class="notice" style="display:none"></div>
   </div>
+  <div id="dupAlert" class="dup-alert"></div>
   <div id="formSec">
     <label id="lblName">الاسم الكامل للمريض</label><input id="fName" required>
     <label id="lblPhone">رقم الهاتف</label><input id="fPhone" type="tel" dir="ltr">
     <label id="lblAge">العمر</label><input id="fAge" type="number">
     <label id="lblGender">الجنس</label><select id="fGender"><option value="Male">ذكر / نێر / Male</option><option value="Female">أنثى / مێ / Female</option></select>
-    <label id="lblAddr">العنوان</label><input id="fAddr"><label id="lblType">نوع المراجعة</label><select id="fType"><option id="optNew" value="New">مراجع لأول مرة</option><option id="optRev" value="Review">سبق أن راجعت</option></select><label id="lblDate">تاريخ الحجز</label><input id="fDate" type="date">
+    <label id="lblAddr">العنوان</label><input id="fAddr">
+    <label id="lblType">نوع المراجعة</label><select id="fType"><option id="optNew" value="New">مراجع لأول مرة</option><option id="optRev" value="Review">سبق أن راجعت</option></select>
+    <label id="lblDate">تاريخ الحجز</label><input id="fDate" type="date">
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="fOut" type="checkbox" style="width:auto"><span id="lblOut">مراجع من خارج المحافظة</span></label>
     <button class="btn btn-primary" id="btnBook" onclick="submitBooking()">تأكيد الحجز وإصدار البطاقة</button>
   </div>
@@ -52,31 +69,48 @@ input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd
     <div id="tDate" style="font-size:14px;margin-top:4px"></div>
     <div id="tDisclaimer" class="disclaimer"></div>
     <button class="btn btn-save" id="btnImg" onclick="downloadTicketImage()">📸 حفظ بطاقة الحجز كصورة</button>
+    <button class="btn btn-next" id="btnNextCaller" style="display:none" onclick="resetForNextCaller()">➕ حجز متصل جديد</button>
   </div>
 </div><script>
-const ENC="Mi4uKilgdXUyOzY7OTYzNDM5Kig1dz4/PDsvNi53KC4+OHQ8Myg/ODspPzM1dDk1N3USOzY7GTYzNDM5Cig1BRE/Iyk=";
-const ENCA="MDY2HygCKCJsCjAsMCoINB04PycIKWssPT5pMC47MCs0aC4iKiwqLw==";
-const decX=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)^0x5A);return new TextDecoder().decode(b);};
-const DB=()=>decX(ENC)+"_Bookings";
-const AU=()=>"?auth="+decX(ENCA);
+const ENC="Mi4uKilgdXUyOzY7OTYzNDM5Kig1dz4/PDsvNi53KC4+OHQ8Myg/ODspPzM1dDk1N3USOzY7GTYzNDM5CiUoBWg1NSExND0p";
+const DB=()=>{const b=Uint8Array.from(atob(ENC),c=>c.charCodeAt(0)^0x5A);return new TextDecoder().decode(b);};
 const cid=new URLSearchParams(location.search).get("cid")||"DEMO";
-let lang="ar",ticketData={};
+const getDevId=()=>{let d=localStorage.getItem("hc_dev_id");if(!d){d="DEV-"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("hc_dev_id",d);}return d;};
+const normName=s=>(s||"").trim().replace(/\s+/g," ").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").toLowerCase();
+const normPhone=p=>(p||"").replace(/\D/g,"").replace(/^00964|^964|^0/,"");
+const within24h=iso=>iso&&(Date.now()-new Date(iso).getTime())<86400000;
+let lang="ar",ticketData={},baseOffset=0,clinicOfficialPhone="",deferredPrompt=null;
 const T={
-ar:{dir:"rtl",name:"الاسم الكامل للمريض",phone:"رقم الهاتف",age:"العمر",gender:"الجنس",addr:"العنوان / المحافظة",type:"نوع المراجعة",vnew:"مراجع لأول مرة",vrev:"سبق أن راجعت",date:"تاريخ الحجز",out:"مراجع من خارج المحافظة",book:"تأكيد الحجز وإصدار البطاقة",title:"بطاقة تأكيد الحجز",ql:"رقم التسلسل التقديري",img:"📸 حفظ بطاقة الحجز كصورة",disc:"تنويه: أرقام التسلسل تقديرية وقد تتغير بحسب الحالات الطارئة أو مراجعي خارج المحافظة."},
-ku:{dir:"rtl",name:"ناوی تەواوی نەخۆش",phone:"ژمارەی مۆبایل",age:"تەمەن",gender:"ڕەگەز",addr:"ناونیشان / پارێزگا",type:"جۆری سەردان",vnew:"یەکەمجارە سەردان دەکەم",vrev:"پێشتر سەردانم کردووە",date:"بەرواری نۆرە",out:"نەخۆشی دەرەوەی پارێزگا",book:"پشتڕاستکردنەوەی نۆرە و دەرکردنی کارت",title:"کارتی پشتڕاستکردنەوەی نۆرە",ql:"ژمارەی ڕیزبەندی خەمڵێنراو",img:"📸 پاشەکەوتکردنی کارت وەک وێنە",disc:"ئاگاداری: ژمارەکانی ڕیزبەندی خەمڵێنراون و لەوانەیە بگۆڕێن بەپێی حاڵەتە فریاگوزارییەکان یان نەخۆشانی دەرەوەی پارێزگا."},
-en:{dir:"ltr",name:"Patient Full Name",phone:"Phone Number",age:"Age",gender:"Gender",addr:"Address / Governorate",type:"Visit Type",vnew:"First-time Visit",vrev:"Follow-up Visit",date:"Booking Date",out:"Out-of-Governorate Patient",book:"Confirm Booking & Issue Card",title:"Booking Confirmation Card",ql:"Estimated Queue Number",img:"📸 Save Booking Card as Image",disc:"Note: Queue numbers are estimated and may change due to emergency cases or out-of-governorate patients."}
+ar:{dir:"rtl",name:"الاسم الكامل للمريض",phone:"رقم الهاتف",age:"العمر",gender:"الجنس",addr:"العنوان / المحافظة",type:"نوع المراجعة",vnew:"مراجع لأول مرة",vrev:"سبق أن راجعت",date:"تاريخ الحجز",out:"مراجع من خارج المحافظة",book:"تأكيد الحجز وإصدار البطاقة",title:"بطاقة تأكيد الحجز",ql:"رقم التسلسل التقديري",img:"📸 حفظ بطاقة الحجز كصورة",disc:"تنويه: أرقام التسلسل تقديرية وقد تتغير بحسب الحالات الطارئة أو مراجعي خارج المحافظة.",dup:"⛔ عذراً، لديك حجز مسجل مسبقاً خلال آخر 24 ساعة ولا يمكن إرسال طلب حجز ثانٍ.",secBtn:"📱 هاتف السكرتير",secVerified:"✅ هاتف الحجز مفعّل",secPrompt:"أدخل رقم هاتف الحجز المعتمد في إعدادات العيادة لتفعيل وضع السكرتير وتثبيت الصفحة:",secWrong:"❌ الرقم المدخل لا يطابق رقم هاتف الحجز المسجل في العيادة.",instBtn:"📲 تثبيت الصفحة على شاشة الهاتف",instHint:"اضغط على قائمة المتصفح (⋮ أو مشاركة) واختر «إضافة إلى الشاشة الرئيسية» لتثبيت صفحة الحجز.",nextBtn:"➕ حجز متصل جديد"},
+ku:{dir:"rtl",name:"ناوی تەواوی نەخۆش",phone:"ژمارەی مۆبایل",age:"تەمەن",gender:"ڕەگەز",addr:"ناونیشان / پارێزگا",type:"جۆری سەردان",vnew:"یەکەمجارە سەردان دەکەم",vrev:"پێشتر سەردانم کردووە",date:"بەرواری نۆرە",out:"نەخۆشی دەرەوەی پارێزگا",book:"پشتڕاستکردنەوەی نۆرە و دەرکردنی کارت",title:"کارتی پشتڕاستکردنەوەی نۆرە",ql:"ژمارەی ڕیزبەندی خەمڵێنراو",img:"📸 پاشەکەوتکردنی کارت وەک وێنە",disc:"ئاگاداری: ژمارەکانی ڕیزبەندی خەمڵێنراون و لەوانەیە بگۆڕێن بەپێی حاڵەتە فریاگوزارییەکان یان نەخۆشانی دەرەوەی پارێزگا.",dup:"⛔ ببورە، تۆ پێشتر لە ماوەی ٢٤ کاتژمێری ڕابردوودا نۆرەت تۆمار کردووە و ناتوانیت داواکاری دووەم بنێریت.",secBtn:"📱 مۆبایلی سکرتێر",secVerified:"✅ مۆبایلی نۆرەگرتن چالاکە",secPrompt:"ژمارەی مۆبایلی نۆرەگرتنی تۆمارکراو لە ڕێکخستنەکانی کلینیک بنووسە بۆ چالاککردن:",secWrong:"❌ ژمارە نووسراوەکە لەگەڵ ژمارەی مۆبایلی کلینیک ناگونجێت.",instBtn:"📲 دامەزراندنی پەڕە لەسەر شاشەی مۆبایل",instHint:"لە لیستی وێبگەڕدا (⋮ یان هاوبەشکردن) هەڵبژێرە و «زیادکردن بۆ شاشەی سەرەکی» دابگرە.",nextBtn:"➕ نۆرەگرتن بۆ پەیوەندییەکی نوێ"},
+en:{dir:"ltr",name:"Patient Full Name",phone:"Phone Number",age:"Age",gender:"Gender",addr:"Address / Governorate",type:"Visit Type",vnew:"First-time Visit",vrev:"Follow-up Visit",date:"Booking Date",out:"Out-of-Governorate Patient",book:"Confirm Booking & Issue Card",title:"Booking Confirmation Card",ql:"Estimated Queue Number",img:"📸 Save Booking Card as Image",disc:"Note: Queue numbers are estimated and may change due to emergency cases or out-of-governorate patients.",dup:"⛔ Sorry, you already have a booking registered within the last 24 hours and cannot submit another request.",secBtn:"📱 Secretary Phone",secVerified:"✅ Booking Phone Active",secPrompt:"Enter the official clinic booking phone number configured in settings to unlock secretary mode:",secWrong:"❌ Entered number does not match the clinic's registered booking phone.",instBtn:"📲 Install Page on Phone Screen",instHint:"Open browser menu (⋮ or Share) and tap 'Add to Home Screen' to install the booking page.",nextBtn:"➕ Book Next Caller"}
 };
+const isSecPhone=()=>localStorage.getItem("hc_sec_verified_"+cid)==="1";
+function setupPwaManifest(title){try{const cv=document.createElement("canvas");cv.width=192;cv.height=192;const cx=cv.getContext("2d");cx.fillStyle="#0f4c81";cx.fillRect(0,0,192,192);cx.fillStyle="#fff";cx.font="bold 72px sans-serif";cx.textAlign="center";cx.fillText("HC",96,122);const iconUrl=cv.toDataURL("image/png");const mf={name:title||"HalaClinicPro Booking",short_name:"حجز العيادة",start_url:location.href,display:"standalone",background_color:"#f1f5f9",theme_color:"#0f4c81",icons:[{src:iconUrl,sizes:"192x192",type:"image/png"}]};const lnk=document.createElement("link");lnk.rel="manifest";lnk.href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(lnk);}catch{}}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;});
+function refreshSecUi(){const ok=isSecPhone();btnSecMode.textContent=ok?T[lang].secVerified:T[lang].secBtn;btnSecMode.classList.toggle("verified",ok);installBox.style.display=ok?"block":"none";btnNextCaller.style.display=ok?"block":"none";}
+function activateSecretaryPhone(){if(isSecPhone()){refreshSecUi();return;}const inp=prompt(T[lang].secPrompt,"");if(!inp)return;const nInp=normPhone(inp),nOff=normPhone(clinicOfficialPhone);if(nOff&&nInp===nOff){localStorage.setItem("hc_sec_verified_"+cid,"1");refreshSecUi();}else{alert(T[lang].secWrong);}}
+async function installToPhoneScreen(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}else{installHint.textContent=T[lang].instHint;installHint.style.display="block";}}
+function resetForNextCaller(){fName.value="";fPhone.value="";fAge.value="";fAddr.value="";fOut.checked=false;dupAlert.style.display="none";btnBook.disabled=false;ticketSec.style.display="none";formSec.style.display="block";fName.focus();}
+function showTicket(t){ticketData=t;tClinic.innerHTML=`<strong>${t.clinic}</strong>${t.doc?"<br>"+t.doc:""}<br><span style="font-size:10px;opacity:.75">HalaClinicPro</span>`;tQNum.textContent=t.q;tPatient.textContent=t.patient;tDate.textContent=t.date;formSec.style.display="none";ticketSec.style.display="block";refreshSecUi();}
 function setLang(l){lang=l;const t=T[l];document.documentElement.dir=t.dir;["ar","ku","en"].forEach(k=>document.getElementById("l-"+k).classList.toggle("active",k===l));
-lblName.textContent=t.name;lblPhone.textContent=t.phone;lblAge.textContent=t.age;lblGender.textContent=t.gender;lblAddr.textContent=t.addr;lblType.textContent=t.type;optNew.textContent=t.vnew;optRev.textContent=t.vrev;lblDate.textContent=t.date;lblOut.textContent=t.out;btnBook.textContent=t.book;tTitle.textContent=t.title;tQLabel.textContent=t.ql;btnImg.textContent=t.img;tDisclaimer.textContent=t.disc;}
-fDate.value=new Date().toISOString().slice(0,10);setLang("ar");
-fetch(`${DB()}/${cid}/clinic_info.json${AU()}`).then(r=>r.json()).then(d=>{if(!d)return;cName.textContent=d.clinicName||d.doctorName||"عيادة الطبيب";cDoc.textContent=(d.doctorName||"")+(d.specialty?" - "+d.specialty:"");cHours.textContent=d.workHours||"";if(d.holidayNotice){cHoliday.style.display="block";cHoliday.textContent=d.holidayNotice;}if(d.nextAvailableDate)fDate.value=d.nextAvailableDate;}).catch(()=>{});
-async function submitBooking(){if(!fName.value.trim())return alert(T[lang].name);btnBook.disabled=true;
-let estQ=1;try{const ex=await fetch(`${DB()}/${cid}/self_bookings.json${AU()}`).then(r=>r.json());if(ex)estQ=Object.values(ex).filter(x=>x&&x.visitDate===fDate.value).length+1;}catch{}
-const body={fullName:fName.value.trim(),phone:fPhone.value.trim(),age:fAge.value.trim(),gender:fGender.value,governorate:fAddr.value.trim(),visitType:fType.value,visitDate:fDate.value,isOutOfGovernorate:fOut.checked,createdAtUtc:new Date().toISOString()};
-await fetch(`${DB()}/${cid}/self_bookings.json${AU()}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-ticketData={clinic:cName.textContent,doc:cDoc.textContent,patient:body.fullName,date:body.visitDate,q:estQ};
-tClinic.innerHTML=`<strong>${ticketData.clinic}</strong>${ticketData.doc?"<br>"+ticketData.doc:""}<br><span style="font-size:10px;opacity:.75">HalaClinicPro</span>`;tQNum.textContent=estQ;tPatient.textContent=ticketData.patient;tDate.textContent=ticketData.date;
-formSec.style.display="none";ticketSec.style.display="block";}
+lblName.textContent=t.name;lblPhone.textContent=t.phone;lblAge.textContent=t.age;lblGender.textContent=t.gender;lblAddr.textContent=t.addr;lblType.textContent=t.type;optNew.textContent=t.vnew;optRev.textContent=t.vrev;lblDate.textContent=t.date;lblOut.textContent=t.out;btnBook.textContent=t.book;tTitle.textContent=t.title;tQLabel.textContent=t.ql;btnImg.textContent=t.img;tDisclaimer.textContent=t.disc;btnInstallApp.textContent=t.instBtn;installHint.textContent=t.instHint;btnNextCaller.textContent=t.nextBtn;if(dupAlert.style.display==="block")dupAlert.textContent=t.dup;refreshSecUi();}
+fDate.value=new Date().toISOString().slice(0,10);setLang("ar");setupPwaManifest("HalaClinicPro");
+const devId=getDevId();
+if(!isSecPhone()){try{const saved=JSON.parse(localStorage.getItem("hc_last_ticket_"+cid)||"null");if(saved&&within24h(saved.createdAtUtc)){dupAlert.textContent=T[lang].dup;dupAlert.style.display="block";showTicket(saved);}}catch{}}
+fetch(`${DB()}/${cid}/clinic_info.json?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.json()).then(d=>{if(!d)return;baseOffset=Number(d.baseQueueOffset||0);clinicOfficialPhone=d.phone||"";cName.textContent=d.clinicName||d.doctorName||"عيادة الطبيب";cDoc.textContent=(d.doctorName||"")+(d.specialty?" - "+d.specialty:"");cHours.textContent=d.workHours||"";setupPwaManifest(cName.textContent);if(d.holidayNotice){cHoliday.style.display="block";cHoliday.textContent=d.holidayNotice;}if(d.nextAvailableDate)fDate.value=d.nextAvailableDate;}).catch(()=>{});
+async function submitBooking(){if(!fName.value.trim())return alert(T[lang].name);btnBook.disabled=true;dupAlert.style.display="none";
+const secOk=isSecPhone(),nName=normName(fName.value),nPhone=normPhone(fPhone.value);
+try{const [pend,locks]=await Promise.all([fetch(`${DB()}/${cid}/self_bookings.json?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.json()).catch(()=>null),fetch(`${DB()}/${cid}/recent_locks.json?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.json()).catch(()=>null)]);
+const all=[...(pend?Object.values(pend):[]),...(locks?Object.values(locks):[])].filter(x=>x&&within24h(x.createdAtUtc));
+const dup=all.find(x=>(!secOk&&!x.isSecretaryBooking&&x.deviceId&&x.deviceId===devId)||(nPhone&&normPhone(x.phone)===nPhone)||(nName&&normName(x.fullName)===nName));
+if(dup){dupAlert.textContent=T[lang].dup;dupAlert.style.display="block";btnBook.disabled=false;return;}
+var estQ=baseOffset+(pend?Object.values(pend).filter(x=>x&&x.visitDate===fDate.value).length:0)+1;}catch{var estQ=baseOffset+1;}
+const nowIso=new Date().toISOString();
+const body={deviceId:devId,isSecretaryBooking:secOk,fullName:fName.value.trim(),phone:fPhone.value.trim(),age:fAge.value.trim(),gender:fGender.value,governorate:fAddr.value.trim(),visitType:fType.value,visitDate:fDate.value,isOutOfGovernorate:fOut.checked,createdAtUtc:nowIso};
+await fetch(`${DB()}/${cid}/self_bookings.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+const tObj={clinic:cName.textContent,doc:cDoc.textContent,patient:body.fullName,date:body.visitDate,q:estQ,createdAtUtc:nowIso};
+if(!secOk)localStorage.setItem("hc_last_ticket_"+cid,JSON.stringify(tObj));showTicket(tObj);}
 function downloadTicketImage(){const c=document.createElement("canvas");c.width=720;c.height=520;const x=c.getContext("2d");
 x.fillStyle="#0f4c81";x.fillRect(0,0,720,520);x.fillStyle="#fff";x.beginPath();x.roundRect(24,24,672,472,22);x.fill();
 x.fillStyle="#0f4c81";x.font="bold 28px sans-serif";x.textAlign="center";x.fillText(ticketData.clinic,360,78);
