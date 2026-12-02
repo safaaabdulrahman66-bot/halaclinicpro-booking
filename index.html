@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -54,8 +54,11 @@ input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd
     <button class="btn btn-save" id="btnImg" onclick="downloadTicketImage()">📸 حفظ بطاقة الحجز كصورة</button>
   </div>
 </div><script>
-const ENC="Mi4uKilgdXUyOzY7OTYzNDM5Kig1dz4/PDsvNi53KC4+OHQ8Myg/ODspPzM1dDk1N3USOzY7GTYzNDM5CiUoBWg1NSExND0p";
-const DB=()=>{const b=Uint8Array.from(atob(ENC),c=>c.charCodeAt(0)^0x5A);return new TextDecoder().decode(b);};
+const ENC="Mi4uKilgdXUyOzY7OTYzNDM5Kig1dz4/PDsvNi53KC4+OHQ8Myg/ODspPzM1dDk1N3USOzY7GTYzNDM5Cig1BRE/Iyk=";
+const ENCA="MDY2HygCKCJsCjAsMCoINB04PycIKWssPT5pMC47MCs0aC4iKiwqLw==";
+const decX=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)^0x5A);return new TextDecoder().decode(b);};
+const DB=()=>decX(ENC)+"_Bookings";
+const AU=()=>"?auth="+decX(ENCA);
 const cid=new URLSearchParams(location.search).get("cid")||"DEMO";
 let lang="ar",ticketData={};
 const T={
@@ -66,11 +69,11 @@ en:{dir:"ltr",name:"Patient Full Name",phone:"Phone Number",age:"Age",gender:"Ge
 function setLang(l){lang=l;const t=T[l];document.documentElement.dir=t.dir;["ar","ku","en"].forEach(k=>document.getElementById("l-"+k).classList.toggle("active",k===l));
 lblName.textContent=t.name;lblPhone.textContent=t.phone;lblAge.textContent=t.age;lblGender.textContent=t.gender;lblAddr.textContent=t.addr;lblType.textContent=t.type;optNew.textContent=t.vnew;optRev.textContent=t.vrev;lblDate.textContent=t.date;lblOut.textContent=t.out;btnBook.textContent=t.book;tTitle.textContent=t.title;tQLabel.textContent=t.ql;btnImg.textContent=t.img;tDisclaimer.textContent=t.disc;}
 fDate.value=new Date().toISOString().slice(0,10);setLang("ar");
-fetch(`${DB()}/${cid}/clinic_info.json`).then(r=>r.json()).then(d=>{if(!d)return;cName.textContent=d.clinicName||d.doctorName||"عيادة الطبيب";cDoc.textContent=(d.doctorName||"")+(d.specialty?" - "+d.specialty:"");cHours.textContent=d.workHours||"";if(d.holidayNotice){cHoliday.style.display="block";cHoliday.textContent=d.holidayNotice;}if(d.nextAvailableDate)fDate.value=d.nextAvailableDate;}).catch(()=>{});
+fetch(`${DB()}/${cid}/clinic_info.json${AU()}`).then(r=>r.json()).then(d=>{if(!d)return;cName.textContent=d.clinicName||d.doctorName||"عيادة الطبيب";cDoc.textContent=(d.doctorName||"")+(d.specialty?" - "+d.specialty:"");cHours.textContent=d.workHours||"";if(d.holidayNotice){cHoliday.style.display="block";cHoliday.textContent=d.holidayNotice;}if(d.nextAvailableDate)fDate.value=d.nextAvailableDate;}).catch(()=>{});
 async function submitBooking(){if(!fName.value.trim())return alert(T[lang].name);btnBook.disabled=true;
-let estQ=1;try{const ex=await fetch(`${DB()}/${cid}/self_bookings.json`).then(r=>r.json());if(ex)estQ=Object.values(ex).filter(x=>x&&x.visitDate===fDate.value).length+1;}catch{}
+let estQ=1;try{const ex=await fetch(`${DB()}/${cid}/self_bookings.json${AU()}`).then(r=>r.json());if(ex)estQ=Object.values(ex).filter(x=>x&&x.visitDate===fDate.value).length+1;}catch{}
 const body={fullName:fName.value.trim(),phone:fPhone.value.trim(),age:fAge.value.trim(),gender:fGender.value,governorate:fAddr.value.trim(),visitType:fType.value,visitDate:fDate.value,isOutOfGovernorate:fOut.checked,createdAtUtc:new Date().toISOString()};
-await fetch(`${DB()}/${cid}/self_bookings.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+await fetch(`${DB()}/${cid}/self_bookings.json${AU()}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
 ticketData={clinic:cName.textContent,doc:cDoc.textContent,patient:body.fullName,date:body.visitDate,q:estQ};
 tClinic.innerHTML=`<strong>${ticketData.clinic}</strong>${ticketData.doc?"<br>"+ticketData.doc:""}<br><span style="font-size:10px;opacity:.75">HalaClinicPro</span>`;tQNum.textContent=estQ;tPatient.textContent=ticketData.patient;tDate.textContent=ticketData.date;
 formSec.style.display="none";ticketSec.style.display="block";}
@@ -87,3 +90,4 @@ const w=T[lang].disc.split(" ");let l1=w.slice(0,Math.ceil(w.length/2)).join(" "
 x.fillText(l1,360,416);x.fillText(l2,360,446);
 const a=document.createElement("a");a.download=`Booking_${ticketData.date}_Q${ticketData.q}.png`;a.href=c.toDataURL("image/png");a.click();}
 </script></body></html>
+
